@@ -1,5 +1,26 @@
 # Estat actual i relleu de Tsumigē
 
+## Col·lecció: mode Portades — 9 de desembre de 2026
+
+- Selector únic de tres modes mútuament excloents: Llista, Galeria i Portades,
+  amb icones, etiquetes i aria-pressed. La preferència es desa a la clau comuna
+  de localStorage; es migren les claus antigues Detallat/Portades i
+  Llista/Galeria. Els URL antics `presentacio=list/cards` continuen sent vàlids.
+- Sense preferència prèvia, es manté Galeria com a vista inicial històrica.
+- Portades presenta una graella de tres columnes en mòbil i de columnes
+  automàtiques a partir de tauleta, amb marc vertical basat en 132:187. Les
+  imatges usen `object-fit: contain`, càrrega diferida i títol com a substitut
+  si falta una imatge o no es pot carregar. Favorits conserven l’estrella ocre
+  superposada; no s’hi mostra la valoració.
+- Canviar de mode manté cerca, filtres i ordenació, i sincronitza només
+  `presentacio`. El selector només apareix a Col·lecció; el Log no canvia.
+  Sense canvis a Supabase.
+- Validació: typecheck, ESLint, build, 15 suites Node i renderitzats SSR
+  d’edició/Col·lecció, Lectures i editor superats. L’usuari ha validat
+  visualment els tres modes i el selector unificat. La captura antiga del README
+  encara no reflecteix el selector i queda pendent de renovar amb una captura
+  real. Sense canvis al Log o Supabase.
+
 
 ## Entrega d’edició i Inici — 23 d’octubre de 2026
 

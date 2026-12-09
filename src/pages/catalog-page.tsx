@@ -1,7 +1,7 @@
 import { collectionRecords } from '@/lib/collection-filters'
 import { intentionOptions, matchesGameLabels, setGameLabelFilter, toggleGameIntentionFilter } from '@/lib/game-labels'
 import { collectionQuickFilter, toggleCollectionQuickFilter } from '@/lib/collection-quick-filter'
-import { Star, Baby } from 'lucide-react'
+import { Star, Baby, Grid3X3, Grid2X2, List } from 'lucide-react'
 import { initialCollectionView, rememberCollectionView, type CollectionView } from '@/lib/collection-view'
 import { collectionCopy, platformName } from '@/lib/platform'
 import { useEffect, useRef, useState } from 'react'
@@ -12,7 +12,7 @@ import { HistoryList } from '@/components/history-list'
 import { gameRating } from '@/lib/game-rating'
 import { RecordEditor } from '@/components/record-editor'
 import { RecordCreator } from '@/components/record-creator'
-import { CollectionCard, CollectionListRow } from '@/components/collection-card'
+import { CollectionCard, CollectionCover, CollectionListRow } from '@/components/collection-card'
 import { getCatalog, type Catalog } from '@/lib/catalog'
 import { useAuth } from '@/lib/auth'
 import { useAccess } from '@/lib/access'
@@ -64,7 +64,7 @@ export function CatalogPage({ history = false }: { history?: boolean }) {
   const explicitView = params.get('presentacio')
   const [view, setView] = useState<CollectionView>(() => initialCollectionView(explicitView))
   useEffect(() => {
-    if (explicitView === 'list' || explicitView === 'cards') setView(explicitView)
+    if (explicitView === 'list' || explicitView === 'cards' || explicitView === 'covers') setView(explicitView)
   }, [explicitView])
   function chooseView(next: CollectionView) {
     setView(next)
@@ -141,17 +141,22 @@ export function CatalogPage({ history = false }: { history?: boolean }) {
           {!history && <select aria-label="Filtra per valoració" value={ratingSelection} onChange={e => changeFilter('valoracio', e.target.value === '__top__' ? ['A+', 'A++'] : e.target.value ? [e.target.value] : [])} className="min-h-11 min-w-0 rounded-lg border bg-card px-3 text-sm"><option value="">Totes les valoracions</option><option value="__top__">Top · A+ o A++</option>{ratingSelection === '__multiple__' && <option value="__multiple__" disabled>{ratings.length} valoracions seleccionades</option>}{['A++','A+','A','B','C','D','Sense valoració'].map(value => <option key={value} value={value}>{value}</option>)}</select>}
           {!history && <select aria-label="Ordena els registres" value={order} onChange={e => setOrder(e.target.value)} className="min-h-11 min-w-0 rounded-lg border bg-card px-3 text-sm"><option value="az">Nom A–Z</option><option value="za">Nom Z–A</option></select>}
         </div>
-        {!history && <div role="group" aria-label="Vista de la col·lecció" className="flex shrink-0 self-end gap-1 lg:ml-auto"><Button type="button" size="sm" className="min-h-11" variant={view === 'list' ? 'default' : 'outline'} aria-pressed={view === 'list'} onClick={() => chooseView('list')}>Llista</Button><Button type="button" size="sm" className="min-h-11" variant={view === 'cards' ? 'default' : 'outline'} aria-pressed={view === 'cards'} onClick={() => chooseView('cards')}>Galeria</Button></div>}
+        {!history && <div role="group" aria-label="Vista de la col·lecció" className="flex shrink-0 self-end gap-1 lg:ml-auto">
+          <Button type="button" size="sm" className="min-h-11 gap-1.5" variant={view === 'list' ? 'default' : 'outline'} aria-pressed={view === 'list'} aria-label="Llista" title="Llista" onClick={() => chooseView('list')}><List aria-hidden="true" className="size-4"/><span>Llista</span></Button>
+          <Button type="button" size="sm" className="min-h-11 gap-1.5" variant={view === 'cards' ? 'default' : 'outline'} aria-pressed={view === 'cards'} aria-label="Galeria" title="Galeria" onClick={() => chooseView('cards')}><Grid2X2 aria-hidden="true" className="size-4"/><span>Galeria</span></Button>
+          <Button type="button" size="sm" className="min-h-11 gap-1.5" variant={view === 'covers' ? 'default' : 'outline'} aria-pressed={view === 'covers'} aria-label="Portades" title="Portades" onClick={() => chooseView('covers')}><Grid3X3 aria-hidden="true" className="size-4"/><span>Portades</span></Button>
+        </div>}
       </div>
     </section>
     {gameFilter && <p className="mt-4 text-sm">Mostrant {games.get(gameFilter)?.nom ?? 'un joc'}. <Link className="underline" to={history ? '/?vista=jugats' : '/?vista=colleccio'}>Mostra tots els registres</Link></p>}
     {(!history || isPending) && <p role="status" className="mt-4 text-sm text-muted-foreground">{isPending ? 'Carregant…' : `${rows.length} exemplars`}</p>}
     {error && <p role="alert" className="mt-4 text-sm text-red-700">{error.message}</p>}
-    {history && data ? <HistoryList rows={rows.filter((r): r is import('@/lib/database.types').Experiencia => 'any_jugat' in r)} games={games} experiences={data.experiencies} year={year} onOpen={openRecord} copies={data.exemplars} onOpenCollection={id => openRecord(id, true)} onAddCollection={canEdit ? setAddingCollectionGame : undefined} /> : <section aria-label={history ? 'Llista d’entrades de log' : 'Jocs de la col·lecció'} className={history ? 'mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3' : view === 'cards' ? 'collection-gallery mt-5 grid gap-4' : 'mt-5 overflow-hidden rounded-xl border bg-card divide-y'}>
+    {history && data ? <HistoryList rows={rows.filter((r): r is import('@/lib/database.types').Experiencia => 'any_jugat' in r)} games={games} experiences={data.experiencies} year={year} onOpen={openRecord} copies={data.exemplars} onOpenCollection={id => openRecord(id, true)} onAddCollection={canEdit ? setAddingCollectionGame : undefined} /> : <section aria-label={history ? 'Llista d’entrades de log' : view === 'covers' ? 'Portades de la col·lecció' : 'Jocs de la col·lecció'} className={history ? 'mt-5 grid gap-4 sm:grid-cols-2 xl:grid-cols-3' : view === 'covers' ? 'collection-cover-gallery mt-5 grid' : view === 'cards' ? 'collection-gallery mt-5 grid gap-4' : 'mt-5 overflow-hidden rounded-xl border bg-card divide-y'}>
       {rows.map(r => {
         const j = games.get(r.joc_id)!
 
         const c = 'format' in r ? r : null
+        if (!history && view === 'covers' && c) return <CollectionCover key={r.id} game={j} favorite={c.favorit} onOpen={() => openRecord(r.id)} />
         if (!history && view === 'list' && c) return <CollectionListRow key={r.id} game={j} copy={c} rating={gameRating(j, data?.experiencies ?? [])} onOpen={() => openRecord(r.id)} />
         if (c) return <CollectionCard key={r.id} game={j} copy={c} rating={gameRating(j, data?.experiencies ?? [])} onOpen={() => openRecord(r.id)} />
         return null

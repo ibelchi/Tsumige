@@ -31,7 +31,7 @@ Rutes relatives a aquest document; el README les referencia amb `docs/`.
 | Fitxer real | Ubicació al README | Estat |
 | --- | --- | --- |
 | `screenshots/inici.png` | Després de la presentació. | Renovar: mostra els dos recomptes antics i el cercador al costat; falten les cinc targetes i la barra actual. |
-| `screenshots/colleccio.png` | Captures de pantalla → Col·lecció. | Renovar: falta el filtre de valoració i la barra lateral actual. |
+| `screenshots/colleccio.png` | Captures de pantalla → Col·lecció. | Renovar: falta el selector unificat Llista/Galeria/Portades, el filtre de valoració i la barra lateral actual. |
 | `screenshots/log.png` | Captures de pantalla → Log. | Renovar: filtres i barra lateral anteriors. |
 | `screenshots/detall.png` | Captures de pantalla → Detall d’un videojoc. | La consulta continua sent representativa; completar amb una captura real d’edició. Encara no hi ha un fitxer d’edició. |
 

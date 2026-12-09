@@ -30,7 +30,7 @@ Eliminar un exemplar o una entrada de log demana confirmació i conserva la fitx
 
 ## Captures de pantalla
 
-Captures reals conservades. Inici, Col·lecció i log estan pendents d’actualització després dels darrers canvis de distribució i filtres.
+Captures reals conservades. Inici, Col·lecció i log estan pendents d’actualització després dels darrers canvis de distribució i filtres. En particular, la captura actual de Col·lecció encara mostra el selector de vista anterior i no reflecteix Llista/Galeria/Portades en un únic control.
 
 ### Col·lecció
 

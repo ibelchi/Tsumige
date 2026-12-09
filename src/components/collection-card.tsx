@@ -9,6 +9,19 @@ export function CollectionCard({ game, copy, rating = null, onOpen }: { game: Fi
   return <GameCard game={game} rating={rating} favorite={copy.favorit} onOpen={onOpen}><p className="mt-1 text-sm text-muted-foreground">{copy.format === 'fisic' ? 'Físic' : 'Digital'}</p></GameCard>
 }
 
+export function CollectionCover({ game, favorite, onOpen }: { game: FitxaJoc; favorite: boolean; onOpen: () => void }) {
+  const image = game.portada_visual_url ?? game.portada_url
+  const [failedImage, setFailedImage] = useState<string | null>(null)
+  return <button type="button" onClick={onOpen} aria-label={`Obre ${game.nom}${favorite ? ', Joc favorit' : ''}`} className="group relative block min-w-0 overflow-hidden rounded-md border bg-muted text-left shadow-sm transition-[border-color,box-shadow,transform] hover:-translate-y-px hover:border-primary/50 hover:shadow-md focus-visible:outline-2 focus-visible:outline-ring motion-reduce:transform-none motion-reduce:transition-none">
+    <span className="collection-cover-frame relative flex w-full items-center justify-center">
+      {image && failedImage !== image
+        ? <img src={image} alt="" loading="lazy" onError={() => setFailedImage(image)} className="size-full object-contain" />
+        : <span aria-hidden="true" className="line-clamp-6 px-2 text-center text-xs font-medium leading-snug text-muted-foreground [overflow-wrap:anywhere]">{game.nom}</span>}
+      {favorite && <FavoriteIndicator className="absolute right-1.5 top-1.5 mt-0 size-8 rounded-full bg-background/90 p-1.5 shadow-sm" />}
+    </span>
+  </button>
+}
+
 export function GameCard({ game, rating = null, onOpen, children, footer, entry = false, favorite = false }: {
   game: FitxaJoc; rating?: Valoracio | null; onOpen: () => void; children?: ReactNode; footer?: ReactNode; entry?: boolean; favorite?: boolean
 }) {

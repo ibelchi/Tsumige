@@ -1,5 +1,23 @@
 # Treball pendent
 
+## Col·lecció: mode Portades — 9 de desembre de 2026
+
+- Completat i validat visualment per l’usuari: un únic selector accessible amb
+  Llista, Galeria i Portades, mútuament excloents. La preferència es desa a
+  localStorage i es respecten/migren les claus antigues de Llista/Galeria i
+  Detallat/Portades.
+  Sense preferència prèvia, es conserva Galeria com a vista inicial existent.
+- Mode Portades: graella adaptativa, tres columnes en mòbil, marc 132:187,
+  imatge completa i lazy loading, estrella de Favorit, i títol com a substitut
+  de portada absent o fallida. Cap valoració ni altra informació de text a les
+  targetes. Cerca, filtres, ordenació i navegació de fitxes es conserven.
+- TypeScript, ESLint, build, 15 suites Node i renderitzats SSR d’edició/Col·lecció,
+  Lectures i editor superats. La revisió visual dels tres modes ha estat
+  confirmada per l’usuari. La captura `docs/screenshots/colleccio.png` continua
+  sent anterior al selector unificat i cal renovar-la amb una captura real.
+  No tocat el Log ni Supabase.
+
+
 
 ## Entrega d’edició i Inici — 23 d’octubre de 2026
 

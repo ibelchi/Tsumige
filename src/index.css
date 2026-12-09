@@ -46,6 +46,11 @@
   .skip-link { @apply fixed top-3 left-3 z-50 -translate-y-24 rounded-lg bg-primary px-4 py-3 text-sm text-primary-foreground focus:translate-y-0; }
   .collection-layout { container: collection / inline-size; }
   .collection-gallery { grid-template-columns: minmax(0, 1fr); }
+  .collection-cover-gallery { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+  .collection-cover-frame { aspect-ratio: 132 / 187; }
+  @container collection (min-width: 41rem) {
+    .collection-cover-gallery { grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr)); gap: .65rem; }
+  }
   /* Una targeta conserva almenys 20 rem; els llindars inclouen els gaps.
      El contenidor ja exclou el menú lateral i el padding de la pàgina. */
   @container collection (min-width: 41rem) {

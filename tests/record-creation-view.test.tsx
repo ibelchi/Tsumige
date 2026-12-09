@@ -40,8 +40,8 @@ test('gallery defaults, explicit list, canonical GB filter and clean physical/di
   client.setQueryData(['catalog',session.user.id],c)
   return renderToStaticMarkup(<AuthContext.Provider value={{session,loading:false,error:null}}><QueryClientProvider client={client}><MemoryRouter initialEntries={[url]}>{summary ? <CollectionSummary/> : <CatalogPage/>}</MemoryRouter></QueryClientProvider></AuthContext.Provider>)
  }
- assert.match(markup('/?vista=colleccio'),/aria-pressed="true"[^>]*>Galeria/)
- assert.match(markup('/?vista=colleccio&presentacio=list'),/aria-pressed="true"[^>]*>Llista/)
+ assert.match(markup('/?vista=colleccio'),/<button[^>]*aria-pressed="true"[^>]*aria-label="Galeria"/)
+ assert.match(markup('/?vista=colleccio&presentacio=list'),/<button[^>]*aria-pressed="true"[^>]*aria-label="Llista"/)
  const physical=markup('/?vista=colleccio&format=fisic&plataforma=Game+Boy')
  assert.match(physical,/Físic sintètic/);assert.doesNotMatch(physical,/Digital sintètic/)
  const summary=markup('/?vista=inici&plataforma=Steam&genere=Residual',true)
@@ -50,6 +50,56 @@ test('gallery defaults, explicit list, canonical GB filter and clean physical/di
  assert.doesNotMatch(summary,/genere=Residual|plataforma=Steam/)
  rememberCollectionView('list');assert.equal(initialCollectionView(null),'list')
  assert.equal(initialCollectionView('cards'),'cards');rememberCollectionView('cards')
+})
+
+test('collection view is one localStorage preference and migrates older saved view choices',async()=>{
+ const { initialCollectionView, rememberCollectionView }=await import('../src/lib/collection-view')
+ const values=new Map<string,string>()
+ const sessionValues=new Map<string,string>([['tsumige.collection.view','list']])
+ const old=Object.getOwnPropertyDescriptor(globalThis,'window')
+ Object.defineProperty(globalThis,'window',{configurable:true,value:{localStorage:{getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>values.set(key,value)},sessionStorage:{getItem:(key:string)=>sessionValues.get(key)??null,setItem:(key:string,value:string)=>sessionValues.set(key,value)}}})
+ try {
+  assert.equal(initialCollectionView(null),'list')
+  assert.equal(values.get('tsumige.collection.view'),'list')
+  rememberCollectionView('covers')
+  assert.equal(values.get('tsumige.collection.view'),'covers')
+  assert.equal(initialCollectionView(null),'covers')
+  values.delete('tsumige.collection.view')
+  values.set('tsumige.collection.display-mode','covers')
+  assert.equal(initialCollectionView(null),'covers')
+  assert.equal(values.get('tsumige.collection.view'),'covers')
+ } finally {
+  if(old)Object.defineProperty(globalThis,'window',old);else Reflect.deleteProperty(globalThis,'window')
+ }
+})
+
+test('cover mode renders a responsive cover-only collection and preserves favorite and missing-cover labels',async()=>{
+ const { MemoryRouter }=await import('react-router-dom')
+ const { CatalogPage }=await import('../src/pages/catalog-page')
+ const values=new Map<string,string>([['tsumige.collection.view','covers']])
+ const old=Object.getOwnPropertyDescriptor(globalThis,'window')
+ Object.defineProperty(globalThis,'window',{configurable:true,value:{localStorage:{getItem:(key:string)=>values.get(key)??null,setItem:(key:string,value:string)=>values.set(key,value)},sessionStorage:{getItem:()=>null,setItem:()=>{}}}})
+ try {
+  const games=[{...catalog.jocs[0],id:'cover-game',nom:'Portada sintètica',portada_url:'https://example.invalid/cover.jpg'},{...catalog.jocs[0],id:'no-cover-game',nom:'Sense portada sintètica',portada_url:null,portada_visual_url:null}]
+  const c={...catalog,jocs:games,exemplars:[{id:'cover-copy',joc_id:'cover-game',format:'fisic',favorit:true,a_la_colleccio:true},{id:'empty-copy',joc_id:'no-cover-game',format:'fisic',favorit:false,a_la_colleccio:true}]} as unknown as Catalog
+  const client=new QueryClient({defaultOptions:{queries:{retry:false}}});const session={user:{id:'synthetic-owner'}} as Session
+  client.setQueryData(['access',session.user.id],false);client.setQueryData(['catalog',session.user.id],c)
+  const html=renderToStaticMarkup(<AuthContext.Provider value={{session,loading:false,error:null}}><QueryClientProvider client={client}><MemoryRouter initialEntries={['/?vista=colleccio&cerca=sintètica&format=fisic&presentacio=covers']}><CatalogPage/></MemoryRouter></QueryClientProvider></AuthContext.Provider>)
+  assert.match(html,/aria-label="Vista de la col·lecció"/)
+  assert.equal((html.match(/aria-label="Vista de la col·lecció"/g)??[]).length,1)
+  assert.match(html,/aria-label="Llista"/);assert.match(html,/aria-label="Galeria"/);assert.match(html,/aria-label="Portades"/)
+  assert.match(html,/aria-pressed="true"[^>]*>.*Portades/s)
+  assert.match(html,/collection-cover-gallery/)
+  assert.match(html,/grid-cols|collection-cover-frame/)
+  assert.match(html,/loading="lazy"/)
+  assert.match(html,/aria-label="Obre Portada sintètica, Joc favorit"/)
+  assert.match(html,/aria-label="Joc favorit"/)
+  assert.match(html,/Sense portada sintètica/)
+  assert.match(html,/<input type="search" placeholder="Cerca jocs…"[^>]*value="sintètica"/)
+  assert.match(html,/<input type="checkbox" checked=""\/>Físics/)
+ } finally {
+  if(old)Object.defineProperty(globalThis,'window',old);else Reflect.deleteProperty(globalThis,'window')
+ }
 })
 
 test('random refresh is icon-only and accessible; Settings retains permanent tools without conversion audit',async()=>{
