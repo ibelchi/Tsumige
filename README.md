@@ -84,3 +84,8 @@ Projecte d’[Israel Belchi](https://github.com/ibelchi).
 Els textos i notes propis de l’autor es comparteixen amb **CC BY-NC-SA 4.0**. Aquesta llicència no s’aplica al codi, als logotips ni a les portades de tercers. No s’ha escollit encara una llicència per al codi; les dependències mantenen les seves llicències respectives.
 
 *Observar per crear i enfilar per gaudir. Repetir.*
+
+---
+
+[<img src="https://raw.githubusercontent.com/ibelchi/brand-assets/main/segell-vermell-textura.svg" alt="Segell d’autor d’Israel Belchi" width="48" />](https://ibelchi.github.io/)
+
