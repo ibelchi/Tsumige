@@ -2,6 +2,7 @@ export function SiteFooter() {
   return (
     <footer aria-label="Peu de pàgina" className="mt-auto border-t px-5 py-6 sm:px-8 lg:px-10">
       <div className="text-center">
+        <img src={`${import.meta.env.BASE_URL}segell-autor.svg`} alt="Segell d’autor d’Israel Belchi" width={36} height={47} className="mx-auto mb-3 block object-contain" />
         <p className="text-xs leading-6 text-muted-foreground">
           Textos i notes<br />
           <a
