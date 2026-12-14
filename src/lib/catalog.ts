@@ -1,3 +1,4 @@
+import { syncPlaying } from './playing-sync'
 import { getSupabase } from '@/lib/supabase'
 import type { Exemplar, Experiencia, FitxaJoc, Json } from '@/lib/database.types'
 import { withStoredCovers } from '@/lib/cover-storage'
@@ -55,17 +56,7 @@ export async function setGamePlayingFromRecord(recordId: string, value: boolean,
   // The database synchronizes existing experiences without inventing a played year.
   const { error: ratingError } = await db.from('fitxes_joc').update({ valoracio: rating }).eq('id', copy.joc_id).eq('user_id', owner).select('id').single()
   if (ratingError) throw new Error('Les dades s’han desat, però no s’ha pogut actualitzar la valoració del joc. Torna-ho a provar.')
-  if (!value) {
-    const { error } = await db.from('experiencies').update({ jugant: false }).eq('joc_id', copy.joc_id).eq('user_id', owner).eq('jugant', true)
-    if (error) throw new Error('Les dades s’han desat, però no s’ha pogut actualitzar «Hi estic jugant». Torna-ho a provar.')
-    return
-  }
-  const { data: playing, error: readError } = await db.from('experiencies').select('id').eq('joc_id', copy.joc_id).eq('user_id', owner).eq('jugant', true)
-  if (readError) throw new Error('No s’ha pogut comprovar «Hi estic jugant».')
-  if (playing?.length) return
-  // A current-playing marker never invents an annual history entry or edits past notes.
-  const { error } = await db.from('experiencies').insert({ joc_id: copy.joc_id, user_id: owner, jugant: true, any_jugat: null, completat: null, valoracio: rating, notes: null })
-  if (error) throw new Error('Les dades s’han desat, però no s’ha pogut marcar «Hi estic jugant». Torna-ho a provar.')
+  await syncPlaying(owner, copy.joc_id, value ? 'on' : 'off')
 }
 export async function removeFromCollection(id: string) {
   const { error } = await getSupabase().from('exemplars').update({ a_la_colleccio: false }).eq('id', id).eq('a_la_colleccio', true).select('id').single()
@@ -81,6 +72,7 @@ export async function setUpcoming(id: string, value: boolean) {
   if (error) throw new Error('No s’ha pogut actualitzar Per jugar aviat.')
 }
 export async function setPlaying(id: string, value: boolean) {
-  const { error } = await getSupabase().from('experiencies').update({ jugant: value }).eq('id', id)
-  if (error) throw new Error('No s’ha pogut actualitzar Jugant.')
+  const { data, error } = await getSupabase().from('experiencies').select('*').eq('id', id).single()
+  if (error || !data) throw new Error('No s’ha pogut actualitzar Jugant.')
+  await syncPlaying(data.user_id, data.joc_id, value ? 'on' : 'off')
 }
