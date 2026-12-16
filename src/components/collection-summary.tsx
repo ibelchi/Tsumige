@@ -28,7 +28,7 @@ export function GameList({ title, games, isLoading, owner = "" }: { title: strin
   const hidden = Math.max(0, (games?.length ?? 0) - 3)
   return (
     <section aria-label={title} className={`@container min-w-0 rounded-xl border bg-card px-5 py-4 ${games?.length ? "md:min-h-[26rem]" : ""}`}>
-      <header className="flex items-center justify-between gap-3"><h2 className="text-sm font-medium">{title}</h2>{hidden > 0 && <Button type="button" variant="ghost" size="sm" className="min-h-10" aria-expanded={expanded} aria-controls={listId} aria-label={expanded ? `Mostra només els tres primers jocs de ${title}` : `Mostra els ${hidden} jocs amagats de ${title}`} title={expanded ? "Mostra’n tres" : "Mostra tots els jocs"} onClick={() => summaryExpansion.set(key, !expanded)}>{expanded ? "−" : `+${hidden}`}</Button>}</header>
+      <header className="flex items-center justify-between gap-3 md:min-h-10"><h2 className="text-sm font-medium">{title}</h2>{hidden > 0 && <Button type="button" variant="ghost" size="sm" className="min-h-10" aria-expanded={expanded} aria-controls={listId} aria-label={expanded ? `Mostra només els tres primers jocs de ${title}` : `Mostra els ${hidden} jocs amagats de ${title}`} title={expanded ? "Mostra’n tres" : "Mostra tots els jocs"} onClick={() => summaryExpansion.set(key, !expanded)}>{expanded ? "−" : `+${hidden}`}</Button>}</header>
       {games === undefined ? (
         <p className="mt-4 text-sm text-muted-foreground">{isLoading ? 'Carregant jocs…' : 'Dades pendents de connectar.'}</p>
       ) : games.length === 0 ? (
